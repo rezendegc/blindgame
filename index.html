@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16181b">
+<title>Wire &amp; Whisper</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#16181b;color:#e8e8e8}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- landing ---------- */
+.landing{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;
+  background:repeating-linear-gradient(135deg,#1b1d20 0 18px,#191b1e 18px 36px)}
+.logo{font-size:clamp(34px,8vw,64px);font-weight:900;letter-spacing:2px;color:#ff3b2a;text-shadow:0 0 18px #ff3b2a88;font-family:Impact,Haettenschweiler,'Arial Black',sans-serif}
+.logo small{display:block;font-size:.32em;color:#bbb;letter-spacing:6px;text-shadow:none;font-family:system-ui}
+.roles{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.role{width:260px;padding:22px;border-radius:14px;border:2px solid #333;background:#22252a;color:#eee;text-align:left}
+.role b{display:block;font-size:20px;margin-bottom:6px}
+.role:hover{border-color:#ff3b2a}
+.hazard{height:14px;background:repeating-linear-gradient(-45deg,#f2c40f 0 14px,#111 14px 28px)}
+
+/* ---------- bomb ---------- */
+.bomb{min-height:100%;background:radial-gradient(circle at 50% 0,#2b3036,#141619 70%)}
+.bhead{position:sticky;top:0;z-index:20;background:#101214;border-bottom:3px solid #000;padding:8px 12px calc(8px) 12px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px #000a}
+.timerbox{background:#0a0505;border:3px solid #2a2a2a;border-radius:8px;padding:6px 10px;box-shadow:inset 0 0 12px #000}
+.seg{height:46px;display:block}
+.seg .on{fill:#ff2a1a;filter:drop-shadow(0 0 3px #ff2a1a)}
+.seg .off{fill:#2a0b08}
+.strikes{display:flex;gap:6px}
+.strk{width:30px;height:30px;border-radius:6px;background:#1c0d0b;border:2px solid #333;display:grid;place-items:center;font-weight:900;color:#3a1410;font-size:20px}
+.strk.on{color:#ff2a1a;text-shadow:0 0 8px #ff2a1a;border-color:#5a1a14}
+.hbtns{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ibtn{background:#24282d;border:1px solid #3a3f45;color:#ddd;border-radius:10px;padding:8px 10px;font-size:15px;min-width:42px}
+.ibtn.on{background:#1f5f2c;border-color:#3cba5c;color:#fff}
+.ibtn.muted{background:#5f1f1f;border-color:#ba3c3c}
+.cdot{width:12px;height:12px;border-radius:50%;background:#a33;box-shadow:0 0 6px #a33}
+.cdot.ok{background:#3c3;box-shadow:0 0 6px #3c3}
+.cdot.wait{background:#db3;box-shadow:0 0 6px #db3}
+
+.edge{display:flex;gap:10px;overflow-x:auto;padding:12px;align-items:stretch;background:#1d2024;border-bottom:2px solid #000}
+.edge>*{flex:0 0 auto}
+.serial{background:#f4f1e6;color:#111;border-radius:6px;padding:4px 10px;font-family:'Courier New',monospace;font-weight:900;font-size:20px;letter-spacing:2px;border:2px solid #999;display:flex;flex-direction:column;justify-content:center}
+.serial small{font-size:9px;letter-spacing:1px;color:#a00;font-family:system-ui}
+.batt{display:flex;gap:3px;align-items:center;background:#2b2f34;border-radius:6px;padding:6px 8px;border:1px solid #444}
+.cell{width:14px;height:32px;border-radius:3px;background:linear-gradient(90deg,#b77d14,#f2c40f 40%,#b77d14);position:relative}
+.cell:before{content:'';position:absolute;top:-4px;left:4px;width:6px;height:4px;background:#ccc;border-radius:1px}
+.batt span{font-size:12px;color:#aaa;margin-left:4px}
+.ind{display:flex;align-items:center;gap:6px;background:#111;border-radius:5px;padding:6px 10px;border:1px solid #444;font-weight:800;letter-spacing:2px;color:#eee}
+.ind i{width:12px;height:12px;border-radius:50%;background:#333;border:1px solid #555}
+.ind.lit i{background:#fff6c8;box-shadow:0 0 8px #ffe680}
+.port{background:#4a4f56;border-radius:4px;padding:6px 8px;font-size:12px;font-weight:700;color:#dde;border:2px solid #23262a;display:flex;align-items:center}
+.edge .lbl{font-size:10px;color:#888;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:14px;max-width:1100px;margin:0 auto;padding-bottom:40px}
+.mod{position:relative;background:linear-gradient(160deg,#4a5058,#30353b);border:3px solid #111;border-radius:12px;padding:30px 14px 14px;box-shadow:inset 0 2px 0 #ffffff22,0 6px 16px #0008;min-height:300px;display:flex;flex-direction:column}
+.mod:before,.mod:after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#aaa,#333);bottom:8px}
+.mod:before{left:8px}.mod:after{right:8px}
+.mtitle{position:absolute;top:8px;left:12px;font-size:11px;letter-spacing:3px;color:#c9ced4;font-weight:800;opacity:.8}
+.led{position:absolute;top:7px;right:9px;width:18px;height:18px;border-radius:50%;background:#1a1a1a;border:2px solid #0a0a0a;box-shadow:inset 0 0 4px #000}
+.led.ok{background:#3dff6a;box-shadow:0 0 12px #3dff6a}
+.led.bad{background:#ff2a1a;box-shadow:0 0 14px #ff2a1a}
+.mbody{flex:1;display:flex;flex-direction:column;justify-content:center}
+.mod.solved .mbody{opacity:.75}
+
+/* wires */
+.wires{width:100%;max-width:320px;margin:0 auto;display:block;touch-action:manipulation}
+.wires .w{cursor:pointer}
+/* button */
+.bwrap{display:flex;align-items:center;justify-content:center;gap:22px}
+.bigbtn{width:min(55vw,190px);height:min(55vw,190px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5,transparent 45%),var(--bc);border:6px solid #1a1a1a;box-shadow:0 8px 0 #0008,inset 0 -6px 12px #0006;display:grid;place-items:center;font-weight:900;font-size:26px;letter-spacing:2px;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .05s}
+.bigbtn.pressed{transform:translateY(5px) scale(.97);box-shadow:0 3px 0 #0008,inset 0 -3px 8px #0006}
+.strip{width:22px;height:170px;border-radius:6px;background:#15171a;border:3px solid #0b0b0b;box-shadow:inset 0 0 6px #000;transition:background .15s}
+.strip.on{box-shadow:0 0 16px currentColor}
+/* glyphs */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:280px;margin:0 auto;width:100%}
+.key{aspect-ratio:1;background:linear-gradient(#f1ead6,#d6ccb0);border:3px solid #2a2a2a;border-radius:10px;position:relative;color:#111;box-shadow:0 5px 0 #111;padding:0}
+.key:active{transform:translateY(3px);box-shadow:0 2px 0 #111}
+.key .gl{font-size:48px;font-family:'Times New Roman',serif;line-height:1}
+.kled{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:26px;height:7px;border-radius:3px;background:#333}
+.key.ok .kled{background:#3dff6a;box-shadow:0 0 8px #3dff6a}
+.key.bad .kled{background:#ff2a1a;box-shadow:0 0 8px #ff2a1a}
+/* signals */
+.sig{display:grid;grid-template-columns:repeat(2,90px);gap:16px;transform:rotate(45deg);margin:40px auto;width:max-content}
+.lamp{width:90px;height:90px;border-radius:12px;border:4px solid #111;opacity:.45;transition:opacity .08s,filter .08s;padding:0}
+.lamp.lit{opacity:1;filter:brightness(1.5) saturate(1.3);box-shadow:0 0 26px currentColor}
+.lamp.red{background:#c62828;color:#ff4040}.lamp.blue{background:#1e5bd8;color:#4a8cff}.lamp.green{background:#2e9d3e;color:#4cff6a}.lamp.yellow{background:#d8b40f;color:#ffe040}
+/* memory */
+.mem{display:grid;grid-template-columns:1fr 34px;gap:12px;max-width:300px;margin:0 auto;width:100%}
+.mdisp{background:#0a1a0d;border:4px solid #111;border-radius:8px;height:110px;display:grid;place-items:center;font-size:72px;font-weight:900;color:#5cff7a;text-shadow:0 0 12px #2f8;font-family:'Courier New',monospace}
+.mbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;grid-column:1}
+.mbtns button{height:78px;background:linear-gradient(#d9d5c8,#a9a494);border:3px solid #222;border-radius:8px;font-size:30px;font-weight:900;color:#222;box-shadow:0 5px 0 #111}
+.mbtns button:active{transform:translateY(3px);box-shadow:0 2px 0 #111}
+.mstage{grid-column:2;grid-row:1/3;display:flex;flex-direction:column-reverse;gap:6px;justify-content:center}
+.mstage i{height:24px;border-radius:4px;background:#222;border:2px solid #111}
+.mstage i.on{background:#3dff6a;box-shadow:0 0 8px #3dff6a}
+/* cipher */
+.ciph{display:flex;gap:6px;justify-content:center}
+.ccol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ccol button{width:50px;height:40px;background:#262a2f;border:2px solid #111;color:#ccc;border-radius:6px;font-size:18px}
+.ccol button:active{background:#3a4047}
+.cl{width:50px;height:62px;background:#0a1a0d;border:3px solid #111;border-radius:6px;display:grid;place-items:center;font-size:36px;font-weight:900;color:#5cff7a;font-family:'Courier New',monospace;text-shadow:0 0 8px #2f8}
+.csub{margin:14px auto 0;display:block;padding:12px 30px;background:linear-gradient(#e8e2cf,#bdb59c);border:3px solid #222;border-radius:8px;font-weight:900;letter-spacing:3px;color:#222;box-shadow:0 4px 0 #111}
+.csub:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+/* maze */
+.mzwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mz{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:216px;height:216px;background:#06120a;border:4px solid #111;border-radius:6px;padding:4px}
+.mz div{display:grid;place-items:center;position:relative}
+.mz div:after{content:'';width:5px;height:5px;border-radius:50%;background:#2a5d34}
+.mz .mk:before{content:'';position:absolute;width:24px;height:24px;border-radius:50%;border:3px solid #3dff6a;box-shadow:0 0 6px #3dff6a}
+.mz .me:after{width:16px;height:16px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff}
+.mz .gl2:after{width:0;height:0;border-radius:0;background:none;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:17px solid #ff3b2a;filter:drop-shadow(0 0 4px #ff3b2a)}
+.mz.hit{animation:hit .3s}
+@keyframes hit{0%,100%{background:#06120a}40%{background:#4a0a08}}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);gap:6px}
+.dpad button{background:#262a2f;border:2px solid #111;color:#ddd;border-radius:8px;font-size:22px}
+.dpad button:active{background:#3a4047}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+
+/* lobby */
+.lobby{max-width:460px;margin:0 auto;padding:22px 16px 40px}
+.card{background:#22252a;border:1px solid #33373d;border-radius:14px;padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px;letter-spacing:2px;color:#ff6a5a;text-transform:uppercase}
+.codein{width:100%;font-size:34px;text-align:center;letter-spacing:12px;text-transform:uppercase;padding:10px;border-radius:10px;border:2px solid #444;background:#111;color:#fff;font-family:'Courier New',monospace;font-weight:900}
+.big{width:100%;padding:16px;border-radius:12px;border:0;background:#ff3b2a;color:#fff;font-weight:900;font-size:18px;letter-spacing:2px;margin-top:12px;box-shadow:0 5px 0 #8a1a10}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #8a1a10}
+.big.alt{background:#3a3f45;box-shadow:0 5px 0 #15171a}
+.diffs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.diff{padding:12px 4px;border-radius:10px;border:2px solid #444;background:#1a1c20;color:#ddd;text-align:center}
+.diff b{display:block;font-size:16px}.diff span{font-size:12px;color:#999}
+.diff.sel{border-color:#ff3b2a;background:#2c1a18}
+.status{font-size:14px;color:#aaa;margin-top:10px;min-height:20px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+
+/* overlays */
+.over{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.over h1{font-size:clamp(46px,14vw,110px);margin:0;font-family:Impact,'Arial Black',sans-serif;letter-spacing:4px}
+.over.win{background:#0c1d10ee}.over.win h1{color:#3dff6a;text-shadow:0 0 30px #3dff6a}
+.over.boom{background:#000;animation:flash 1.2s ease-out}
+.over.boom h1{color:#ff3b2a;text-shadow:0 0 30px #ff3b2a}
+.over p{color:#ccc;font-size:18px;margin:0}
+@keyframes flash{0%{background:#fff}10%{background:#ffb347}40%{background:#5a0f05}100%{background:#000}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+.tap{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60}
+
+/* ---------- manual ---------- */
+.man{display:flex;flex-direction:column;height:100%}
+.mbar{display:flex;align-items:center;gap:16px;padding:10px 18px;background:#101214;border-bottom:3px solid #000;flex-wrap:wrap}
+.mbar .t{font-weight:900;color:#ff3b2a;letter-spacing:1px;font-family:Impact,'Arial Black',sans-serif;font-size:22px}
+.code{font-family:'Courier New',monospace;font-size:28px;font-weight:900;letter-spacing:6px;background:#000;padding:2px 12px;border-radius:6px;color:#ffe680;border:1px solid #333}
+.mbar .seg{height:34px}
+.mstat{font-size:14px;color:#aaa}
+.mstat b{color:#fff}
+.mlink{font-size:12px;color:#8ab;cursor:pointer;text-decoration:underline}
+.mmain{flex:1;display:flex;min-height:0}
+.mnav{width:200px;background:#1b1d20;padding:14px 8px;overflow:auto;border-right:2px solid #000}
+.mnav a{display:block;padding:9px 12px;border-radius:8px;color:#ccc;text-decoration:none;font-size:15px}
+.mnav a:hover{background:#2a2d31;color:#fff}
+.mnav a small{display:block;font-size:11px;color:#777}
+.mscroll{flex:1;overflow:auto;background:#3b3a36;padding:24px}
+.paper{max-width:860px;margin:0 auto 28px;background:#f3ecd8;background-image:radial-gradient(#0000000a 1px,transparent 1px);background-size:6px 6px;color:#222;padding:34px 44px;border-radius:3px;box-shadow:0 10px 30px #0008;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.55;position:relative}
+.paper h2{font-family:'Courier New',monospace;margin:0 0 4px;font-size:26px;letter-spacing:1px;border-bottom:3px double #333;padding-bottom:6px}
+.paper .sub{font-family:'Courier New',monospace;color:#8a1a10;font-size:13px;letter-spacing:2px;margin-bottom:16px}
+.paper h3{font-family:'Courier New',monospace;margin:22px 0 6px;font-size:18px}
+.paper ol,.paper ul{margin:6px 0 6px 0;padding-left:26px}
+.paper li{margin:3px 0}
+.paper table{border-collapse:collapse;margin:8px 0}
+.paper td,.paper th{border:2px solid #333;padding:6px 12px;text-align:center}
+.paper th{background:#e2d8bc}
+.paper .note{background:#e9dfc3;border-left:4px solid #8a1a10;padding:8px 14px;margin:12px 0;font-size:15px}
+.gcols{display:flex;gap:14px;flex-wrap:wrap}
+.gcol{border:2px solid #333;border-radius:6px;padding:4px 10px;background:#fbf6e8}
+.gcol div{font-size:34px;font-family:'Times New Roman',serif;text-align:center;line-height:1.35}
+.gcol .h{font-size:12px;font-family:'Courier New',monospace;border-bottom:1px solid #333}
+.words{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 10px;font-family:'Courier New',monospace;font-size:20px;font-weight:700}
+.mazes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mazes svg{width:100%;background:#fbf6e8;border:2px solid #333;border-radius:4px}
+.cw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #333;vertical-align:-2px;margin-right:4px}
+@media (max-width:760px){.mnav{display:none}.paper{padding:22px 18px}.mazes{grid-template-columns:1fr 1fr}.words{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<audio id="remoteAudio" autoplay playsinline></audio>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+/* ================= CONFIG / NETWORK ================= */
+const ICE=[
+  {urls:"stun:stun.relay.metered.ca:80"},
+  {urls:"turn:global.relay.metered.ca:80",username:"e6984c9fac365053cc5a9144",credential:"219j6TLp7a0y2xXT"},
+  {urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"e6984c9fac365053cc5a9144",credential:"219j6TLp7a0y2xXT"},
+  {urls:"turn:global.relay.metered.ca:443",username:"e6984c9fac365053cc5a9144",credential:"219j6TLp7a0y2xXT"},
+  {urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"e6984c9fac365053cc5a9144",credential:"219j6TLp7a0y2xXT"}
+];
+const PREFIX="wirewhisper-k7q2-";
+const VOICE_KBPS=24; // Opus mono; DTX sends ~nothing during silence
+const PEER_OPTS={config:{iceServers:ICE,iceCandidatePoolSize:0},debug:0};
+
+/* ================= UTIL ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=Math.random;
+const ri=(r,n)=>(r()*n)|0;
+const pick=(r,a)=>a[ri(r,a.length)];
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(r,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const pad=n=>String(n).padStart(2,"0");
+function fmt(rem){const s=Math.max(0,Math.ceil(rem));return pad(Math.floor(s/60))+":"+pad(s%60)}
+const SEG={a:[8,2,24,6],b:[32,8,6,26],c:[32,38,6,26],d:[8,64,24,6],e:[2,38,6,26],f:[2,8,6,26],g:[8,33,24,6]};
+const DIG=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];
+function sevenSeg(str){let x=0,o="";for(const ch of str){if(ch===":"){o+=`<circle cx="${x+5}" cy="22" r="3.5" class="on"/><circle cx="${x+5}" cy="50" r="3.5" class="on"/>`;x+=12;continue}
+  const on=DIG[+ch]||"";for(const k in SEG){const[a,b,w,h]=SEG[k];o+=`<rect x="${x+a}" y="${b}" width="${w}" height="${h}" rx="2.5" class="${on.includes(k)?"on":"off"}"/>`}x+=44}
+  return `<svg viewBox="0 0 ${x} 72" class="seg">${o}</svg>`}
+
+/* ================= SOUND ================= */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=.08,type="square",v=.05,when=0){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+when;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function buzz(){tone(110,.35,"sawtooth",.12);tone(90,.35,"square",.08)}
+function chime(){tone(880,.12,"triangle",.08);tone(1320,.18,"triangle",.07,.1)}
+function boomSound(){const a=ac();if(!a||!soundOn)return;const len=a.sampleRate*1.8,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=700;const g=a.createGain();g.gain.value=.9;s.connect(f).connect(g).connect(a.destination);s.start()}
+
+/* ================= SHARED GAME DATA ================= */
+const WIRE_COLORS=["red","blue","yellow","white","black"];
+const WIRE_HEX={red:"#d32f2f",blue:"#1e5bd8",yellow:"#f2c40f",white:"#f0f0f0",black:"#161616"};
+const IND_LABELS=["ARC","VEX","LUM","KIN","ZED","OPS","RAD","HEX"];
+const PORTS=["COAX","AUX","DATA","PWR"];
+const BTN_COLORS=["red","blue","yellow","white","black"];
+const BTN_HEX={red:"#c62828",blue:"#1e5bd8",yellow:"#e8c00f",white:"#eeeeee",black:"#1d1d1d"};
+const BTN_LABELS=["ABORT","HOLD","PUSH","VENT","ARM"];
+const STRIP={blue:3,white:1,yellow:4,red:5};
+const STRIP_HEX={blue:"#3a7bff",white:"#ffffff",yellow:"#ffd60a",red:"#ff2a1a"};
+const GLYPH_COLS=[
+  ["Ω","Ж","ϡ","∂","¶","ξ","Ѫ"],
+  ["Ψ","ϡ","ℵ","¶","Ҩ","∑","λ"],
+  ["∞","Ψ","ξ","₪","Φ","∂","Ѭ"],
+  ["Δ","₪","ζ","Ж","ℵ","¤","∇"],
+  ["§","Φ","Ѫ","λ","ζ","Ω","⊗"],
+  ["∇","¤","Ҩ","Ѭ","⊗","‡","∑"]];
+const SIG_COLORS=["red","blue","green","yellow"];
+const SIG_TONE={red:330,blue:440,green:550,yellow:660};
+const SIG_MAP={
+  v:[{red:"blue",blue:"yellow",green:"red",yellow:"green"},
+     {red:"yellow",blue:"green",green:"blue",yellow:"red"},
+     {red:"green",blue:"red",green:"yellow",yellow:"blue"}],
+  n:[{red:"yellow",blue:"red",green:"green",yellow:"blue"},
+     {red:"red",blue:"blue",green:"yellow",yellow:"green"},
+     {red:"blue",blue:"green",green:"red",yellow:"yellow"}]};
+const WORDS=["AMBER","BLOOM","CABIN","DELTA","EMBER","FLAME","GHOST","HASTE","IVORY","JOKER","KARMA","LEMON","MANGO","NOBLE","ORBIT","PIXEL","QUILT","RADAR","SIREN","TIGER","ULTRA","VAPOR","WALTZ","XENON","YACHT","ZEBRA","CRANE","FUSES","SPARK","TIMER","WIRED","ALARM","BOOST","CLOAK","DRIFT","STORM"];
+const MAZE_MARKERS=[[[0,1],[5,2]],[[1,3],[4,1]],[[3,3],[5,3]],[[0,0],[0,3]],[[4,4],[2,5]],[[1,0],[3,4]]];
+// bits: N=1 E=2 S=4 W=8 (set = open passage)
+const DIRS={up:[0,-1,1,4],right:[1,0,2,8],down:[0,1,4,1],left:[-1,0,8,2]};
+const MAZES=(function(){const out=[];for(let m=0;m<6;m++){const r=rng(9001+m*77),cells=new Array(36).fill(0),seen=new Array(36).fill(false),st=[ri(r,36)];seen[st[0]]=true;
+  const D=Object.values(DIRS);
+  while(st.length){const c=st[st.length-1],x=c%6,y=(c/6)|0;const opts=D.filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<6&&ny<6&&!seen[ny*6+nx]});
+    if(!opts.length){st.pop();continue}const[dx,dy,b,ob]=opts[ri(r,opts.length)];const n=(y+dy)*6+x+dx;cells[c]|=b;cells[n]|=ob;seen[n]=true;st.push(n)}
+  for(let k=0;k<4;k++){const c=ri(r,36),x=c%6,y=(c/6)|0,[dx,dy,b,ob]=pick(r,D),nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>5||ny>5)continue;cells[c]|=b;cells[ny*6+nx]|=ob}
+  out.push({cells,markers:MAZE_MARKERS[m].map(([x,y])=>y*6+x)})}return out})();
+function mazeDist(M,a,b){const dist=new Array(36).fill(-1);dist[a]=0;const q=[a];while(q.length){const c=q.shift();for(const[dx,dy,bit]of Object.values(DIRS)){if(!(M.cells[c]&bit))continue;const n=c+dy*6+dx;if(dist[n]<0){dist[n]=dist[c]+1;q.push(n)}}}return dist[b]}
+
+/* ---- rules (single source of truth for bomb logic; the manual text below mirrors these) ---- */
+function solveWires(c,E){const n=c.length,cnt=k=>c.filter(x=>x===k).length,last=c[n-1];
+  if(n===3){if(c[0]==="black")return 2;if(cnt("yellow")===1)return c.indexOf("yellow");if(!E.odd)return 0;return 1}
+  if(n===4){if(cnt("red")>=2&&E.vowel)return c.lastIndexOf("red");if(cnt("white")===0)return 1;if(last==="blue")return 0;if(cnt("black")===1)return c.indexOf("black");return 3}
+  if(n===5){if(last==="yellow"&&E.bat>=2)return 0;if(cnt("blue")===0)return 2;if(cnt("white")>cnt("red"))return c.lastIndexOf("white");return 4}
+  if(cnt("yellow")===0&&E.odd)return 3;if(cnt("red")===1)return c.indexOf("red");if(cnt("black")>2)return c.indexOf("black",c.indexOf("black")+1);if(cnt("white")===0)return 5;return 4}
+function needHold(c,l,E){if(c==="yellow"&&l==="VENT")return false;if(c==="blue"&&E.bat>2)return true;if(l==="ABORT"&&E.lit("ARC"))return false;
+  if((c==="white"||c==="black")&&E.vowel)return true;if(c==="red"&&E.has("PWR"))return false;if(l==="HOLD")return false;return true}
+function memTarget(stage,d,labels,h){const L=l=>labels.indexOf(l);
+  if(stage===0)return[L(4),0,2,L(2)][d-1];
+  if(stage===1)return[L(h[0].label),h[0].pos,L(1),3][d-1];
+  if(stage===2)return[h[1].pos,L(h[0].label),1,L(h[1].label)][d-1];
+  return[L(h[2].label),h[0].pos,L(h[1].label),h[2].pos][d-1]}
+
+/* ================= NETWORK (PeerJS + Metered TURN) ================= */
+let peer=null,conn=null,call=null,localStream=null,remoteId=null;
+function opusLite(sdp){return sdp.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=1[^\r\n]*)/g,(m)=>m.includes("usedtx")?m:m+`;usedtx=1;stereo=0;sprop-stereo=0;maxaveragebitrate=${VOICE_KBPS*1000}`)}
+function capBitrate(c){try{c.peerConnection.getSenders().forEach(s=>{if(s.track&&s.track.kind==="audio"){const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=VOICE_KBPS*1000;s.setParameters(p).catch(()=>{})}})}catch(e){}}
+function setupCall(c){call=c;c.on("stream",st=>{const a=$("#remoteAudio");a.srcObject=st;a.play().catch(()=>showTapToHear());capBitrate(c)});c.on("close",()=>{if(call===c)call=null})}
+function showTapToHear(){if($(".tap"))return;const b=document.createElement("button");b.className="big tap";b.style.width="auto";b.textContent="🔊 Tap to hear partner";b.onclick=()=>{$("#remoteAudio").play();b.remove()};document.body.appendChild(b)}
+function onIncomingCall(c){
+  if(call&&call.open&&localStream&&peer.id<c.peer){c.close();return} // glare: smaller id keeps its own outgoing call
+  if(call)call.close();
+  c.answer(localStream||undefined,{sdpTransform:opusLite});setupCall(c)}
+async function toggleVoice(btn){
+  ac();
+  if(localStream){const t=localStream.getAudioTracks()[0];t.enabled=!t.enabled;btn.classList.toggle("muted",!t.enabled);btn.textContent=t.enabled?"🎙️":"🔇";return}
+  try{localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+  catch(e){alert("Microphone unavailable: "+e.message+"\n(The page must be served over https.)");return}
+  btn.classList.add("on");btn.textContent="🎙️";
+  if(peer&&remoteId){if(call)call.close();setupCall(peer.call(remoteId,localStream,{sdpTransform:opusLite}))}}
+function send(o){if(conn&&conn.open)conn.send(o)}
+
+/* ================= LANDING ================= */
+function landing(){
+  $("#app").innerHTML=`<div class="landing"><div class="logo">WIRE &amp; WHISPER<small>A TWO-PLAYER DEFUSAL GAME</small></div>
+  <div class="roles">
+   <button class="role" id="rM"><b>📖 Expert</b>Has the manual. Can't see the bomb. Best on a computer.</button>
+   <button class="role" id="rB"><b>💣 Defuser</b>Holds the bomb. Can't see the manual. Made for a phone.</button>
+  </div><div style="color:#777;font-size:13px">Start the Expert first: it shows a 4-letter room code.</div></div>`;
+  $("#rM").onclick=()=>{location.hash="manual"};
+  $("#rB").onclick=()=>{location.hash="bomb"};
+}
+let routed=false;
+function route(){const h=location.hash.slice(1);if(!h){landing();return}if(routed)return;routed=true;
+  if(h==="manual")initManual();else if(h.startsWith("bomb"))initBomb(h.split("-")[1]||"");else landing()}
+
+/* ================= BOMB ================= */
+const G={state:"lobby",mods:[],strikes:0,rem:0,total:0,last:0,E:null,why:"",diff:1,lastSec:-1};
+const DIFFS=[{name:"Easy",n:3,t:180},{name:"Normal",n:5,t:240},{name:"Hard",n:7,t:300}];
+let bombCode="",retryT=null,wakeLock=null;
+const live=m=>G.state==="live"&&!m.solved;
+
+function initBomb(preCode){
+  $("#app").innerHTML=`<div class="bomb"><div class="hazard"></div><div class="lobby" id="lobby">
+   <div class="logo" style="font-size:40px;text-align:center;margin:6px 0 18px">💣 DEFUSER</div>
+   <div class="card"><h3>1 · Join your expert</h3>
+     <input class="codein" id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" value="${preCode||""}">
+     <button class="big alt" id="join">CONNECT</button><div class="status" id="lst"><span class="cdot" style="display:inline-block;vertical-align:middle"></span> Not connected</div></div>
+   <div class="card"><h3>2 · Pick difficulty</h3><div class="diffs">${DIFFS.map((d,i)=>`<button class="diff ${i===G.diff?"sel":""}" data-d="${i}"><b>${d.name}</b><span>${d.n} modules · ${fmt(d.t)}</span></button>`).join("")}</div>
+     <div class="row"><span style="color:#aaa;font-size:14px">Sound</span><button class="ibtn on" id="snd">🔊</button></div>
+     <div class="row"><span style="color:#aaa;font-size:14px">Voice chat (optional, low-bandwidth)</span><button class="ibtn" id="vb1">🎙️</button></div>
+     <button class="big" id="arm">ARM THE BOMB</button></div>
+   <div style="color:#777;font-size:13px;text-align:center">3 strikes and it blows. Each strike makes the clock run faster.</div>
+  </div><div id="game" class="hidden"></div></div>`;
+  $("#join").onclick=()=>{ac();const c=$("#code").value.trim().toUpperCase();if(c.length===4)bombConnect(c)};
+  $$(".diff").forEach(b=>b.onclick=()=>{G.diff=+b.dataset.d;$$(".diff").forEach(x=>x.classList.toggle("sel",x===b))});
+  $("#snd").onclick=e=>{soundOn=!soundOn;e.target.classList.toggle("on",soundOn);e.target.textContent=soundOn?"🔊":"🔈"};
+  $("#vb1").onclick=e=>toggleVoice(e.currentTarget);
+  $("#arm").onclick=()=>{ac();if(!(conn&&conn.open)&&!confirm("Your expert isn't connected. Arm anyway?"))return;startGame()};
+  if(preCode&&preCode.length===4)bombConnect(preCode.toUpperCase());
+  setInterval(bombTick,50);
+  setInterval(()=>{if(G.state==="live")sync()},20000); // tiny keep-alive sync (~60 bytes)
+}
+function setConn(state,msg){$$(".cdot").forEach(d=>{d.className="cdot "+(state==="ok"?"ok":state==="wait"?"wait":"")});const l=$("#lst");if(l)l.innerHTML=`<span class="cdot ${state==="ok"?"ok":state==="wait"?"wait":""}" style="display:inline-block;vertical-align:middle"></span> ${msg}`}
+function bombConnect(code){
+  bombCode=code;remoteId=PREFIX+code;clearTimeout(retryT);
+  setConn("wait","Connecting to "+code+"…");
+  const go=()=>{conn=peer.connect(remoteId,{reliable:true,serialization:"json"});
+    conn.on("open",()=>{setConn("ok","Connected to expert "+code);sync()});
+    conn.on("close",()=>{setConn("bad","Disconnected — retrying…");retryT=setTimeout(()=>bombConnect(bombCode),2500)});
+    conn.on("error",()=>{})};
+  if(peer&&!peer.destroyed&&peer.open){if(conn)conn.close();go();return}
+  if(peer)peer.destroy();
+  peer=new Peer(PEER_OPTS);
+  peer.on("open",go);
+  peer.on("call",onIncomingCall);
+  peer.on("disconnected",()=>{if(!peer.destroyed)peer.reconnect()});
+  peer.on("error",e=>{if(e.type==="peer-unavailable"){setConn("bad","No expert with code "+code+" yet — retrying…");retryT=setTimeout(()=>bombConnect(bombCode),3000)}else setConn("bad","Network: "+e.type)});
+}
+function sync(){send({t:"s",st:G.state,rem:Math.round(G.rem*10)/10,k:G.strikes,sv:G.mods.filter(m=>m.solved).length,n:G.mods.length,why:G.why})}
+
+function genEdge(r){const L="ABCDEFGHIJKLMNPQRSTUVWXZ",D="0123456789";let s="";for(let i=0;i<5;i++)s+=r()<.55?pick(r,L):pick(r,D);s+=pick(r,D);
+  const ind=shuffle(r,IND_LABELS).slice(0,ri(r,4)).map(l=>({l,lit:r()<.5}));const ports=PORTS.filter(()=>r()<.4);
+  return{serial:s,odd:(+s[5])%2===1,vowel:/[AEIOU]/.test(s),bat:ri(r,5),ind,ports,lit:l=>ind.some(i=>i.l===l&&i.lit),has:p=>ports.includes(p)}}
+
+function startGame(){
+  const r=rng((Math.random()*2**31)|0),d=DIFFS[G.diff];
+  G.E=genEdge(r);G.strikes=0;G.rem=G.total=d.t;G.why="";G.lastSec=-1;
+  const types=shuffle(r,Object.keys(MODS)).slice(0,d.n);
+  G.mods=types.map(t=>MODS[t](G.E,r));
+  const E=G.E;
+  $("#lobby").classList.add("hidden");const g=$("#game");g.classList.remove("hidden");
+  g.innerHTML=`<div class="bhead"><div class="timerbox" id="tmr"></div><div class="strikes"><div class="strk">✕</div><div class="strk">✕</div></div>
+    <div class="hbtns"><span class="cdot ${conn&&conn.open?"ok":""}"></span><button class="ibtn ${localStream?"on":""}" id="vb2">🎙️</button><button class="ibtn" id="quit">⏏</button></div></div>
+   <div class="edge"><span class="lbl">EDGE</span><div class="serial"><small>SERIAL Nº</small>${E.serial}</div>
+    <div class="batt">${E.bat?Array(E.bat).fill('<div class="cell"></div>').join(""):""}<span>${E.bat} batt.</span></div>
+    ${E.ind.map(i=>`<div class="ind ${i.lit?"lit":""}"><i></i>${i.l}</div>`).join("")}
+    ${E.ports.map(p=>`<div class="port">▭ ${p}</div>`).join("")}${!E.ind.length&&!E.ports.length?'<div style="color:#666;font-size:12px;align-self:center">no indicators · no ports</div>':""}</div>
+   <div class="grid" id="mods"></div>`;
+  const box=$("#mods");G.mods.forEach(m=>box.appendChild(m.el));
+  $("#vb2").onclick=e=>toggleVoice(e.currentTarget);
+  $("#quit").onclick=()=>{if(confirm("Abandon this bomb?"))toLobby()};
+  G.state="live";G.last=performance.now();
+  renderTimer();sync();
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wakeLock=w).catch(()=>{})}catch(e){}
+  window.scrollTo(0,0);
+}
+function toLobby(){G.state="lobby";G.mods=[];$(".over")&&$(".over").remove();$("#game").classList.add("hidden");$("#game").innerHTML="";$("#lobby").classList.remove("hidden");sync();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}
+let lastTimerStr="";
+function renderTimer(){const s=fmt(G.rem);if(s!==lastTimerStr){lastTimerStr=s;const t=$("#tmr");if(t)t.innerHTML=sevenSeg(s)}}
+function bombTick(){
+  if(G.state!=="live")return;
+  const now=performance.now(),dt=(now-G.last)/1000;G.last=now;
+  G.rem-=dt*(1+.25*G.strikes);
+  if(G.rem<=0){G.rem=0;renderTimer();boom("Time ran out");return}
+  renderTimer();
+  const sec=Math.ceil(G.rem);if(sec!==G.lastSec){G.lastSec=sec;tone(G.rem<30?1500:1100,.03,"square",.025)}
+  G.mods.forEach(m=>m.tick&&m.tick(now));
+}
+function strike(m){
+  if(G.state!=="live")return;
+  G.strikes++;const led=$(".led",m.el);led.classList.add("bad");setTimeout(()=>led.classList.remove("bad"),800);
+  buzz();navigator.vibrate&&navigator.vibrate(300);
+  document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+  $$(".strk").forEach((s,i)=>s.classList.toggle("on",i<G.strikes));
+  if(G.strikes>=3)boom("Third strike");else sync();
+}
+function solve(m){if(G.state!=="live"||m.solved)return;m.solved=true;m.el.classList.add("solved");$(".led",m.el).classList.add("ok");chime();
+  if(G.mods.every(x=>x.solved))win();else sync()}
+function endOverlay(cls,title,sub){const o=document.createElement("div");o.className="over "+cls;o.innerHTML=`<h1>${title}</h1><p>${sub}</p><button class="big" style="max-width:300px">PLAY AGAIN</button>`;
+  $("button",o).onclick=toLobby;document.body.appendChild(o)}
+function win(){G.state="win";sync();tone(660,.15,"triangle",.1);tone(880,.15,"triangle",.1,.15);tone(1320,.35,"triangle",.1,.3);
+  endOverlay("win","DEFUSED",`With ${fmt(G.rem)} left and ${G.strikes} strike${G.strikes===1?"":"s"}. 💚`)}
+function boom(why){G.state="boom";G.why=why;sync();boomSound();navigator.vibrate&&navigator.vibrate([400,100,600]);
+  endOverlay("boom","BOOM",why+". "+G.mods.filter(m=>m.solved).length+"/"+G.mods.length+" modules disarmed.")}
+
+function shell(title){const el=document.createElement("div");el.className="mod";el.innerHTML=`<div class="led"></div><div class="mtitle">${title}</div><div class="mbody"></div>`;return el}
+
+/* ---------- MODULES ---------- */
+const MODS={
+wires(E,r){
+  const m={solved:false},n=3+ri(r,4),c=Array.from({length:n},()=>pick(r,WIRE_COLORS)),ans=solveWires(c,E),cut=new Array(n).fill(false);
+  m.el=shell("WIRES");const body=$(".mbody",m.el);
+  function draw(){let s=`<svg viewBox="0 0 200 200" class="wires"><rect x="6" y="6" width="188" height="188" rx="8" fill="#5d646c" stroke="#222" stroke-width="3"/>
+    <rect x="14" y="14" width="22" height="172" rx="4" fill="#2a2e33"/><rect x="164" y="14" width="22" height="172" rx="4" fill="#2a2e33"/>`;
+    c.forEach((col,i)=>{const y=28+i*(144/(n-1)),j=((i*37+n*13)%11)-5,hx=WIRE_HEX[col],P=`M30 ${y} C80 ${y+j*3},120 ${y-j*3},170 ${y}`;
+      if(!cut[i])s+=`<g data-i="${i}" class="w"><path d="${P}" stroke="#000" stroke-width="12" fill="none" opacity=".6"/><path d="${P}" stroke="${hx}" stroke-width="8" fill="none"/><path d="${P}" stroke="transparent" stroke-width="22" fill="none"/></g>`;
+      else s+=`<path d="M30 ${y} Q68 ${y+j} 88 ${y+12}" stroke="#000" stroke-width="12" fill="none" opacity=".6"/><path d="M30 ${y} Q68 ${y+j} 88 ${y+12}" stroke="${hx}" stroke-width="8" fill="none"/><path d="M112 ${y+10} Q132 ${y-j} 170 ${y}" stroke="#000" stroke-width="12" fill="none" opacity=".6"/><path d="M112 ${y+10} Q132 ${y-j} 170 ${y}" stroke="${hx}" stroke-width="8" fill="none"/>`;
+      s+=`<circle cx="30" cy="${y}" r="5" fill="#b9c0c6"/><circle cx="170" cy="${y}" r="5" fill="#b9c0c6"/>`});
+    body.innerHTML=s+"</svg>"}
+  body.addEventListener("click",e=>{const g=e.target.closest("[data-i]");if(!g||!live(m))return;const i=+g.dataset.i;if(cut[i])return;cut[i]=true;tone(1800,.04,"triangle",.08);draw();if(i===ans)solve(m);else strike(m)});
+  draw();return m},
+
+button(E,r){
+  const m={solved:false},color=pick(r,BTN_COLORS),label=pick(r,BTN_LABELS),hold=needHold(color,label,E);
+  m.el=shell("PLUNGER");$(".mbody",m.el).innerHTML=`<div class="bwrap"><div class="bigbtn" style="--bc:${BTN_HEX[color]};color:${color==="white"||color==="yellow"?"#111":"#fff"}">${label}</div><div class="strip"></div></div>`;
+  const btn=$(".bigbtn",m.el),strip=$(".strip",m.el);let down=0,held=false,tmr=null,sc=null;
+  btn.addEventListener("pointerdown",e=>{if(!live(m))return;e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}down=performance.now();held=false;btn.classList.add("pressed");tone(220,.05,"square",.05);
+    tmr=setTimeout(()=>{held=true;sc=pick(R,Object.keys(STRIP));strip.style.background=STRIP_HEX[sc];strip.style.color=STRIP_HEX[sc];strip.classList.add("on")},550)});
+  const up=()=>{if(!down)return;down=0;clearTimeout(tmr);btn.classList.remove("pressed");strip.classList.remove("on");strip.style.background="";
+    if(!live(m))return;
+    if(!held){hold?strike(m):solve(m)}else{if(!hold)strike(m);else fmt(G.rem).includes(String(STRIP[sc]))?solve(m):strike(m)}};
+  btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("contextmenu",e=>e.preventDefault());
+  return m},
+
+glyphs(E,r){
+  const m={solved:false};let col,set;
+  do{col=ri(r,6);set=shuffle(r,GLYPH_COLS[col]).slice(0,4)}while(GLYPH_COLS.some((c,i)=>i!==col&&set.every(g=>c.includes(g))));
+  const order=set.slice().sort((a,b)=>GLYPH_COLS[col].indexOf(a)-GLYPH_COLS[col].indexOf(b));let p=0;const done=new Set();
+  m.el=shell("GLYPHS");$(".mbody",m.el).innerHTML=`<div class="keys">${set.map((g,i)=>`<button class="key" data-g="${i}"><span class="kled"></span><span class="gl">${g}</span></button>`).join("")}</div>`;
+  $$(".key",m.el).forEach(k=>k.onclick=()=>{if(!live(m))return;const g=set[+k.dataset.g];if(done.has(g))return;tone(500,.04);
+    if(g===order[p]){done.add(g);p++;k.classList.add("ok");if(p===4)solve(m)}else{k.classList.add("bad");setTimeout(()=>k.classList.remove("bad"),500);strike(m)}});
+  return m},
+
+signals(E,r){
+  const m={solved:false},L=3+ri(r,2),seq=Array.from({length:L},()=>pick(r,SIG_COLORS));
+  let stage=0,inp=0,cycleStart=performance.now()+1000,pauseUntil=0,shown=null,pressLit=null,pressUntil=0;
+  m.el=shell("SIGNALS");$(".mbody",m.el).innerHTML=`<div class="sig">${["red","blue","yellow","green"].map(c=>`<button class="lamp ${c}" data-c="${c}"></button>`).join("")}</div>`;
+  const lamps=$$(".lamp",m.el);
+  m.tick=now=>{let lit=null;
+    if(!m.solved&&G.state==="live"){if(now<pressUntil)lit=pressLit;else if(now>=pauseUntil){const n=stage+1,step=600,cyc=n*step+2200,ph=now-cycleStart;if(ph>=0){const q=ph%cyc,idx=Math.floor(q/step);if(idx<n&&q%step<380)lit=seq[idx]}}}
+    if(lit!==shown){shown=lit;lamps.forEach(b=>b.classList.toggle("lit",b.dataset.c===lit));if(lit&&now>=pressUntil)tone(SIG_TONE[lit],.18,"sine",.05)}};
+  lamps.forEach(b=>b.onclick=()=>{if(!live(m))return;const now=performance.now(),c=b.dataset.c;pressLit=c;pressUntil=now+250;pauseUntil=now+4000;tone(SIG_TONE[c],.15,"sine",.07);
+    const exp=SIG_MAP[E.vowel?"v":"n"][Math.min(G.strikes,2)][seq[inp]];
+    if(c===exp){inp++;if(inp>stage){stage++;inp=0;if(stage>=L)solve(m);else{cycleStart=now+1000;pauseUntil=now+1000}}}
+    else{inp=0;strike(m);cycleStart=now+1500;pauseUntil=now+1500}});
+  return m},
+
+memory(E,r){
+  const m={solved:false};let stage=0,hist=[],disp=1,labels=[1,2,3,4],busy=false;
+  m.el=shell("RECALL");$(".mbody",m.el).innerHTML=`<div class="mem"><div class="mdisp"></div><div class="mbtns">${[0,1,2,3].map(i=>`<button data-p="${i}"></button>`).join("")}</div><div class="mstage">${"<i></i>".repeat(4)}</div></div>`;
+  const dsp=$(".mdisp",m.el),bs=$$(".mbtns button",m.el),st=$$(".mstage i",m.el);
+  function render(){dsp.textContent=busy?"":disp;bs.forEach((b,i)=>b.textContent=busy?"":labels[i]);st.forEach((s,i)=>s.classList.toggle("on",i<stage))}
+  function round(){busy=true;render();setTimeout(()=>{disp=1+ri(R,4);labels=shuffle(R,[1,2,3,4]);busy=false;render()},m.solved?0:450)}
+  bs.forEach(b=>b.onclick=()=>{if(!live(m)||busy)return;tone(600,.04);const pos=+b.dataset.p;
+    if(pos===memTarget(stage,disp,labels,hist)){hist.push({pos,label:labels[pos]});stage++;if(stage===4){render();solve(m);dsp.textContent="✓";return}}
+    else{strike(m);stage=0;hist=[]}round()});
+  disp=1+ri(r,4);labels=shuffle(r,[1,2,3,4]);render();return m},
+
+cipher(E,r){
+  const m={solved:false},word=pick(r,WORDS),AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ";let cols;
+  for(;;){cols=[...word].map(ch=>({l:shuffle(r,[ch,...shuffle(r,[...AL].filter(x=>x!==ch)).slice(0,5)]),i:ri(r,6)}));
+    if(!cols.every((c,i)=>c.l[c.i]===word[i])&&!WORDS.some(w=>w!==word&&[...w].every((ch,i)=>cols[i].l.includes(ch))))break}
+  m.el=shell("CIPHER");$(".mbody",m.el).innerHTML=`<div class="ciph">${cols.map((c,i)=>`<div class="ccol"><button data-c="${i}" data-d="-1">▲</button><div class="cl"></div><button data-c="${i}" data-d="1">▼</button></div>`).join("")}</div><button class="csub">SUBMIT</button>`;
+  const cl=$$(".cl",m.el);const render=()=>cols.forEach((c,i)=>cl[i].textContent=c.l[c.i]);
+  $$(".ccol button",m.el).forEach(b=>b.onclick=()=>{if(!live(m))return;const c=cols[+b.dataset.c];c.i=(c.i+ +b.dataset.d+6)%6;tone(900,.02);render()});
+  $(".csub",m.el).onclick=()=>{if(!live(m))return;cols.map(c=>c.l[c.i]).join("")===word?solve(m):strike(m)};
+  render();return m},
+
+maze(E,r){
+  const m={solved:false},M=MAZES[ri(r,6)];let start,goal;
+  do{start=ri(r,36);goal=ri(r,36)}while(start===goal||mazeDist(M,start,goal)<5);let p=start;
+  m.el=shell("LABYRINTH");$(".mbody",m.el).innerHTML=`<div class="mzwrap"><div class="mz">${"<div></div>".repeat(36)}</div>
+   <div class="dpad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button></div></div>`;
+  const grid=$(".mz",m.el),cells=$$(".mz div",m.el);
+  const render=()=>cells.forEach((c,i)=>c.className=(M.markers.includes(i)?"mk ":"")+(i===p?"me":i===goal?"gl2":""));
+  $$(".dpad button",m.el).forEach(b=>b.onclick=()=>{if(!live(m))return;const[dx,dy,bit]=DIRS[b.dataset.d],x=p%6+dx,y=((p/6)|0)+dy;
+    if(x<0||y<0||x>5||y>5)return;
+    if(!(M.cells[p]&bit)){grid.classList.remove("hit");void grid.offsetWidth;grid.classList.add("hit");strike(m);return}
+    p=y*6+x;tone(700,.03);render();if(p===goal)solve(m)});
+  render();return m}
+};
+
+/* ================= MANUAL ================= */
+const S={st:"none",rem:0,k:0,sv:0,n:0,at:0,why:""};
+let roomCode="";
+function initManual(){
+  $("#app").innerHTML=`<div class="man"><div class="mbar"><span class="t">📖 EXPERT MANUAL</span>
+    <span class="mstat">Room code</span><span class="code" id="rc">····</span><span class="mlink" id="cpy">copy defuser link</span>
+    <span class="cdot" id="cd"></span><span class="mstat" id="cs">Starting…</span>
+    <span style="margin-left:auto" id="mt">${sevenSeg("--:--".replace(/-/g,"8")).replace(/class="on"/g,'class="off"')}</span>
+    <span class="mstat">Strikes <b id="mk">0</b>/2 · Modules <b id="msv">0/0</b></span>
+    <button class="ibtn" id="vb">🎙️</button></div>
+   <div class="mmain"><nav class="mnav">${NAV.map(([id,t,s])=>`<a href="#!" data-go="${id}">${t}<small>${s}</small></a>`).join("")}</nav>
+   <div class="mscroll" id="msc">${manualHTML()}</div></div></div>`;
+  $$(".mnav a").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById("s-"+a.dataset.go).scrollIntoView({behavior:"smooth"})});
+  $("#vb").onclick=e=>toggleVoice(e.currentTarget);
+  $("#cpy").onclick=()=>{const u=location.href.split("#")[0]+"#bomb-"+roomCode;navigator.clipboard&&navigator.clipboard.writeText(u);$("#cpy").textContent="copied ✓";setTimeout(()=>$("#cpy").textContent="copy defuser link",1500)};
+  hostRoom();
+  setInterval(manualTick,100);
+}
+function hostRoom(){
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ";roomCode=Array.from({length:4},()=>pick(R,[...A])).join("");
+  $("#rc").textContent=roomCode;mStatus("wait","Waiting for defuser…");
+  if(peer)peer.destroy();
+  peer=new Peer(PREFIX+roomCode,PEER_OPTS);
+  peer.on("open",()=>mStatus("wait","Waiting for defuser…"));
+  peer.on("connection",c=>{if(conn&&conn!==c)conn.close();conn=c;remoteId=c.peer;
+    c.on("open",()=>{mStatus("ok","Defuser connected");if(localStream){if(call)call.close();setupCall(peer.call(remoteId,localStream,{sdpTransform:opusLite}))}});
+    c.on("data",d=>{if(d&&d.t==="s"){Object.assign(S,d);S.at=performance.now();onState()}});
+    c.on("close",()=>{if(conn===c){mStatus("bad","Defuser disconnected — they can rejoin with the same code")}})});
+  peer.on("call",onIncomingCall);
+  peer.on("disconnected",()=>{if(!peer.destroyed)peer.reconnect()});
+  peer.on("error",e=>{if(e.type==="unavailable-id")hostRoom();else mStatus("bad","Network: "+e.type)});
+}
+function mStatus(s,msg){$("#cd").className="cdot "+(s==="ok"?"ok":s==="wait"?"wait":"");$("#cs").textContent=msg}
+let lastM="",shownEnd="";
+function curRem(){return S.st==="live"?Math.max(0,S.rem-(performance.now()-S.at)/1000*(1+.25*S.k)):S.rem}
+function manualTick(){if(S.st==="none")return;const s=S.st==="lobby"?"00:00":fmt(curRem());if(s!==lastM){lastM=s;$("#mt").innerHTML=sevenSeg(s)}}
+function onState(){
+  $("#mk").textContent=S.k;$("#msv").textContent=S.sv+"/"+S.n;
+  if(S.st==="lobby"){$("#cs").textContent="Defuser connected · bomb not armed yet";$(".over")&&$(".over").remove();shownEnd=""}
+  if(S.st==="live"){$("#cs").textContent="BOMB IS LIVE";$(".over")&&$(".over").remove();shownEnd=""}
+  if((S.st==="win"||S.st==="boom")&&shownEnd!==S.st){shownEnd=S.st;const o=document.createElement("div");
+    o.className="over "+S.st;o.innerHTML=S.st==="win"?`<h1>DEFUSED</h1><p>${fmt(S.rem)} left · ${S.k} strike(s). Great teamwork!</p>`:`<h1>BOOM</h1><p>${S.why}. ${S.sv}/${S.n} modules disarmed.</p>`;
+    o.insertAdjacentHTML("beforeend",`<button class="big alt" style="max-width:260px">CLOSE</button>`);$("button",o).onclick=()=>o.remove();document.body.appendChild(o)}
+}
+const NAV=[["intro","Read me first","how this works"],["edge","Edgework","serial, batteries…"],["wires","Wires","3–6 colored wires"],["button","Plunger","one big button"],["glyphs","Glyphs","4 symbol keys"],["signals","Signals","4 flashing lamps"],["memory","Recall","display + 4 buttons"],["cipher","Cipher","5 letter wheels"],["maze","Labyrinth","grid + arrows"]];
+function cw(c){return `<span class="cw" style="background:${WIRE_HEX[c]||c}"></span>${c}`}
+function mazeSVG(M,i){const s=40,o=10;let g=`<svg viewBox="0 0 260 260">`;
+  for(let c=0;c<36;c++){const x=o+(c%6)*s,y=o+((c/6)|0)*s;g+=`<circle cx="${x+20}" cy="${y+20}" r="2.5" fill="#999"/>`;
+    if(M.markers.includes(c))g+=`<circle cx="${x+20}" cy="${y+20}" r="12" fill="none" stroke="#1d8a36" stroke-width="4"/>`;
+    if(!(M.cells[c]&1))g+=`<line x1="${x}" y1="${y}" x2="${x+s}" y2="${y}" stroke="#222" stroke-width="5" stroke-linecap="round"/>`;
+    if(!(M.cells[c]&8))g+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+s}" stroke="#222" stroke-width="5" stroke-linecap="round"/>`;
+    if((c%6)===5&&!(M.cells[c]&2))g+=`<line x1="${x+s}" y1="${y}" x2="${x+s}" y2="${y+s}" stroke="#222" stroke-width="5" stroke-linecap="round"/>`;
+    if(((c/6)|0)===5&&!(M.cells[c]&4))g+=`<line x1="${x}" y1="${y+s}" x2="${x+s}" y2="${y+s}" stroke="#222" stroke-width="5" stroke-linecap="round"/>`}
+  return g+`<text x="130" y="258" font-size="0" >${i}</text></svg>`}
+function sigTable(k){const rows=SIG_MAP[k];return `<table><tr><th>Lamp that flashes →</th>${SIG_COLORS.map(c=>`<th>${cw(c)}</th>`).join("")}</tr>${rows.map((r,i)=>`<tr><th>${i} strike${i===1?"":"s"}</th>${SIG_COLORS.map(c=>`<td>${cw(r[c])}</td>`).join("")}</tr>`).join("")}</table>`}
+function manualHTML(){
+return `
+<section class="paper" id="s-intro"><h2>READ ME FIRST</h2><div class="sub">WIRE &amp; WHISPER · EXPERT EDITION</div>
+<p>Your partner is holding a bomb. You can't see it. They can't see this manual. The only way out is talking.</p>
+<ul><li>The bomb has several <b>modules</b>. Each one has a small status light in its top-right corner; it turns <b>green</b> when that module is disarmed. Disarm every module to win.</li>
+<li>Every mistake is a <b>strike</b>. The <b>third strike</b> sets the bomb off. After each strike the timer runs faster (×1.25, then ×1.5).</li>
+<li>If the timer reaches <b>00:00</b>, it's over.</li>
+<li>Modules can be solved in any order. Many rules depend on the bomb's <b>edgework</b> (next page): ask for it early.</li></ul>
+<div class="note">Your top bar mirrors the bomb's clock, strikes and progress, so you always know how much time is left.</div></section>
+
+<section class="paper" id="s-edge"><h2>EDGEWORK</h2><div class="sub">THE STRIP ACROSS THE TOP OF THE BOMB</div>
+<h3>Serial number</h3><p>A white tag with 6 characters. The <b>last character is always a digit</b>. "Contains a vowel" means one of A, E, I, O, U appears anywhere in it.</p>
+<h3>Batteries</h3><p>Yellow cells, with the count written beside them (0 to 4).</p>
+<h3>Indicators</h3><p>Black plates with a 3-letter label and a small light. An indicator is <b>lit</b> only if its light glows. Possible labels: ${IND_LABELS.join(", ")}.</p>
+<h3>Ports</h3><p>Grey plates: ${PORTS.join(", ")}. A bomb may have none.</p></section>
+
+<section class="paper" id="s-wires"><h2>MODULE · WIRES</h2><div class="sub">3 TO 6 COLORED WIRES · CUT EXACTLY ONE</div>
+<p>Count wires from the <b>top</b>. Wire colors: ${WIRE_COLORS.map(cw).join(", ")}. Find the section for the number of wires and follow the <b>first rule that applies</b>. Cutting a wrong wire is a strike.</p>
+<h3>3 wires</h3><ol><li>If the first wire is black, cut the third wire.</li><li>Otherwise, if exactly one wire is yellow, cut the yellow wire.</li><li>Otherwise, if the last digit of the serial number is even, cut the first wire.</li><li>Otherwise, cut the second wire.</li></ol>
+<h3>4 wires</h3><ol><li>If there are two or more red wires <i>and</i> the serial number contains a vowel, cut the last red wire.</li><li>Otherwise, if there are no white wires, cut the second wire.</li><li>Otherwise, if the last wire is blue, cut the first wire.</li><li>Otherwise, if exactly one wire is black, cut the black wire.</li><li>Otherwise, cut the fourth wire.</li></ol>
+<h3>5 wires</h3><ol><li>If the last wire is yellow <i>and</i> the bomb has 2 or more batteries, cut the first wire.</li><li>Otherwise, if there are no blue wires, cut the third wire.</li><li>Otherwise, if there are more white wires than red wires, cut the last white wire.</li><li>Otherwise, cut the fifth wire.</li></ol>
+<h3>6 wires</h3><ol><li>If there are no yellow wires <i>and</i> the last digit of the serial number is odd, cut the fourth wire.</li><li>Otherwise, if exactly one wire is red, cut the red wire.</li><li>Otherwise, if there are more than two black wires, cut the second black wire (counting from the top).</li><li>Otherwise, if there are no white wires, cut the sixth wire.</li><li>Otherwise, cut the fifth wire.</li></ol></section>
+
+<section class="paper" id="s-button"><h2>MODULE · PLUNGER</h2><div class="sub">ONE BIG COLORED BUTTON WITH A WORD ON IT</div>
+<p>Ask for the button's color and word. Follow the <b>first rule that applies</b>:</p>
+<ol><li>If the button is yellow and says <b>VENT</b> → <b>tap</b> it.</li>
+<li>If the button is blue and the bomb has more than 2 batteries → <b>hold</b> it.</li>
+<li>If the button says <b>ABORT</b> and there is a <b>lit ARC</b> indicator → <b>tap</b> it.</li>
+<li>If the button is white or black and the serial number contains a vowel → <b>hold</b> it.</li>
+<li>If the button is red and the bomb has a <b>PWR</b> port → <b>tap</b> it.</li>
+<li>If the button says <b>HOLD</b> → <b>tap</b> it.</li>
+<li>Otherwise → <b>hold</b> it.</li></ol>
+<h3>Tapping</h3><p>Press and let go immediately.</p>
+<h3>Holding</h3><p>Keep holding. After a moment a light strip next to the button lights up. Release when the bomb's timer shows the digit below <b>anywhere</b> on it (e.g. 0<b>3</b>:12 or 01:<b>3</b>0).</p>
+<table><tr><th>Strip color</th><th>Release when the timer shows a…</th></tr>
+<tr><td>${cw("blue")}</td><td><b>3</b></td></tr><tr><td>${cw("white")}</td><td><b>1</b></td></tr><tr><td>${cw("yellow")}</td><td><b>4</b></td></tr><tr><td>${cw("red")}</td><td><b>5</b></td></tr></table></section>
+
+<section class="paper" id="s-glyphs"><h2>MODULE · GLYPHS</h2><div class="sub">FOUR KEYS WITH STRANGE SYMBOLS</div>
+<p>Exactly one column below contains <b>all four</b> symbols on the keys. Press the keys in the order their symbols appear in that column, <b>top to bottom</b>. A wrong key is a strike (correct keys already pressed stay pressed).</p>
+<div class="gcols">${GLYPH_COLS.map((c,i)=>`<div class="gcol"><div class="h">COL ${i+1}</div>${c.map(g=>`<div>${g}</div>`).join("")}</div>`).join("")}</div></section>
+
+<section class="paper" id="s-signals"><h2>MODULE · SIGNALS</h2><div class="sub">FOUR COLORED LAMPS IN A DIAMOND</div>
+<ol><li>The lamps flash a sequence, then pause and repeat it.</li><li>For each flash, the defuser presses the lamp given by the table below.</li><li>After a correct full sequence, one more flash is added. Repeat the <b>whole</b> sequence each time. 3 to 4 rounds total.</li></ol>
+<p>The table depends on the serial number <b>and the current number of strikes</b>, so it can change mid-module.</p>
+<h3>Serial number contains a vowel</h3>${sigTable("v")}
+<h3>Serial number has no vowel</h3>${sigTable("n")}
+<div class="note">A mistake is a strike and restarts input for the current round (with the new strike count!).</div></section>
+
+<section class="paper" id="s-memory"><h2>MODULE · RECALL</h2><div class="sub">A BIG NUMBER, FOUR NUMBERED BUTTONS, 4 STAGES</div>
+<p>"Position" counts buttons left to right (1–4). "Label" is the number printed on a button. Write down what was pressed at each stage: you'll need both its <b>position</b> and its <b>label</b>.</p>
+<table><tr><th>Display</th><th>Stage 1</th><th>Stage 2</th><th>Stage 3</th><th>Stage 4</th></tr>
+<tr><th>1</th><td>button labeled 4</td><td>same <b>label</b> as stage 1</td><td>same <b>position</b> as stage 2</td><td>same <b>label</b> as stage 3</td></tr>
+<tr><th>2</th><td>position 1</td><td>same <b>position</b> as stage 1</td><td>same <b>label</b> as stage 1</td><td>same <b>position</b> as stage 1</td></tr>
+<tr><th>3</th><td>position 3</td><td>button labeled 1</td><td>position 2</td><td>same <b>label</b> as stage 2</td></tr>
+<tr><th>4</th><td>button labeled 2</td><td>position 4</td><td>same <b>label</b> as stage 2</td><td>same <b>position</b> as stage 3</td></tr></table>
+<div class="note">A mistake is a strike and sends the module back to stage 1 with new numbers.</div></section>
+
+<section class="paper" id="s-cipher"><h2>MODULE · CIPHER</h2><div class="sub">FIVE LETTER WHEELS AND A SUBMIT BUTTON</div>
+<p>Each wheel cycles through 6 letters. Exactly one word below can be spelled. Have the defuser read out the letters of a few wheels, find the word, set it, and press <b>SUBMIT</b>. A wrong submit is a strike.</p>
+<div class="words">${WORDS.slice().sort().map(w=>`<div>${w}</div>`).join("")}</div></section>
+
+<section class="paper" id="s-maze"><h2>MODULE · LABYRINTH</h2><div class="sub">6×6 GRID, TWO GREEN CIRCLES, ARROW BUTTONS</div>
+<p>The bomb shows a white square (the defuser), a red triangle (the exit) and two green circles. The circles identify which maze below is in use. Guide the square to the triangle using the arrows.</p>
+<p><b>Walls are invisible on the bomb.</b> Walking into a wall is a strike (the square doesn't move). Describe positions by column and row, counting from the top-left.</p>
+<div class="mazes">${MAZES.map((M,i)=>mazeSVG(M,i)).join("")}</div></section>`}
+
+route();
+window.addEventListener("hashchange",route);
+</script>
+</body>
+</html>
